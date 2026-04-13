@@ -20,8 +20,8 @@
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <jjwt.version>0.13.0</jjwt.version>
-    <springdoc.version>3.0.2</springdoc.version>
-    <jackson.version>3.1.1</jackson.version>
+    <springdoc.version>3.0.3</springdoc.version>
+    <jackson.version>3.1.2</jackson.version>
     <tomcat.version>11.0.21</tomcat.version>
   </properties>
 
