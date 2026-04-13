@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+  "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+  "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Project-specific Checkstyle ruleset for snack-security-api.
+
+  Complementary to the ArchUnit tests in ArchitectureTest.java, which enforce
+  structural/package rules. This config enforces style, formatting, and size
+  rules that ArchUnit cannot express.
+
+  Each rule is deliberately chosen to reflect project principles from CLAUDE.md
+  (immutability, small composable units) and the interview talking points
+  around preventing AI assistants from producing oversized or sloppy files.
+-->
+<module name="Checker">
+  <property name="fileExtensions" value="java"/>
+  <property name="charset" value="UTF-8"/>
+
+  <!-- Suppression filter for rules that don't make sense in specific contexts. -->
+  <module name="SuppressionFilter">
+    <property name="file" value="config/checkstyle/suppressions.xml"/>
+  </module>
+
+  <!--
+    Max file length: 300 lines. A guardrail against sprawling "god files".
+    Forces splitting responsibilities; matches the talking point that a PR
+    failing this rule is a signal to refactor, not to bump the limit.
+  -->
+  <module name="FileLength">
+    <property name="max" value="300"/>
+  </module>
+
+  <!-- Line length matches Google Java Format defaults (120 chars). -->
+  <module name="LineLength">
+    <property name="max" value="120"/>
+  </module>
+
+  <module name="TreeWalker">
+    <!--
+      Max method length: 50 lines. Forces small, composable methods and
+      discourages monolithic controller/service methods.
+    -->
+    <module name="MethodLength">
+      <property name="max" value="50"/>
+      <property name="countEmpty" value="false"/>
+    </module>
+
+    <!-- Keep parameter lists sane; records/builders preferred beyond this. -->
+    <module name="ParameterNumber">
+      <property name="max" value="8"/>
+    </module>
+
+    <!-- Import hygiene: no wildcards, no unused/redundant imports. -->
+    <module name="AvoidStarImport"/>
+    <module name="UnusedImports"/>
+    <module name="RedundantImport"/>
+
+    <!--
+      Immutability default: parameters and local variables should be final
+      unless there is a reason for them not to be. Matches the CLAUDE.md
+      guideline of immutable-by-default.
+    -->
+    <module name="FinalParameters"/>
+    <module name="FinalLocalVariable"/>
+
+    <!-- Braces on every control structure; no single-line if bodies. -->
+    <module name="NeedBraces"/>
+
+    <!--
+      Magic numbers: forbid unexplained constants, but whitelist
+      self-documenting HTTP status codes and common small integers.
+    -->
+    <module name="MagicNumber">
+      <property name="ignoreNumbers" value="-1,0,1,2,3,401,403,404,422,500"/>
+      <property name="ignoreAnnotation" value="true"/>
+    </module>
+  </module>
+</module>

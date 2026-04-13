@@ -1,0 +1,36 @@
+name: Template Cleanup
+
+on:
+  create:
+
+jobs:
+  cleanup:
+    # Only run when a new repo is created from this template.
+    # The create event fires for branches/tags too, so we guard against that
+    # by checking that the default branch was just created in a template-generated repo.
+    if: github.event.ref_type == 'branch' && github.event.ref == github.event.repository.default_branch && github.event.repository.is_template == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Remove management files
+        run: |
+          rm -f CLAUDE.md
+          rm -f .github/CODEOWNERS
+          rm -f .github/PULL_REQUEST_TEMPLATE.md
+          rm -rf .github/ISSUE_TEMPLATE
+          rm -f .github/workflows/template-cleanup.yml
+
+      - name: Clean up empty directories
+        run: |
+          find .github -type d -empty -delete 2>/dev/null || true
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Initialize repository from template"
+          git push

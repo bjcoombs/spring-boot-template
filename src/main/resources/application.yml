@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spring-boot-template
+  datasource:
+    url: jdbc:h2:mem:appdb;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Silence cosmetic Flyway warning about H2 version - Spring Boot 4.0.5
+# ships Flyway 11.14.1 / H2 2.4.240; Flyway predates that H2 release.
+# Drop this entry once Spring Boot's managed Flyway version no longer warns.
+logging:
+  level:
+    org.flywaydb.core.internal.database.base.Database: ERROR
+
+# JWT signing key. Base64-encoded, minimum 256 bits for HS256.
+# Override in any non-dev environment via the JWT_SECRET environment variable.
+jwt:
+  secret: ${JWT_SECRET:ZGV2LW9ubHktdGVtcGxhdGUtc2VjcmV0LWtleS1mb3ItaHMyNTYtbWluaW11bS0yNTYtYml0cw==}

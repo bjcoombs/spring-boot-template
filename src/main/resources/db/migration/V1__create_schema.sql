@@ -1,0 +1,21 @@
+CREATE TABLE roles (
+  id VARCHAR(50) PRIMARY KEY,
+  name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE users (
+  id VARCHAR(50) PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role_id VARCHAR(50) NOT NULL REFERENCES roles(id)
+);
+
+CREATE TABLE widgets (
+  id VARCHAR(50) PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  description VARCHAR(500),
+  quantity INT NOT NULL,
+  created_at TIMESTAMP NOT NULL,
+  created_by VARCHAR(50) NOT NULL REFERENCES users(id)
+);

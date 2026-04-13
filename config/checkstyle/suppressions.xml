@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+  "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+  "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!--
+  Test sources legitimately use numeric literals as fixture data (IDs,
+  quantities, HTTP status codes outside the whitelist, expected counts).
+  The MagicNumber rule is intended to stop unexplained constants creeping
+  into production logic, not to force every test fixture value into a
+  named constant. Suppress MagicNumber for test sources only.
+-->
+<suppressions>
+  <suppress files="[\\/]src[\\/]test[\\/]" checks="MagicNumber"/>
+</suppressions>

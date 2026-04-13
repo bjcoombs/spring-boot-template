@@ -1,0 +1,59 @@
+# Nightly security workflow.
+#
+# This is a demonstration of the "fast PR feedback + thorough periodic scan"
+# pattern. In a production project this would be triggered on a cron schedule
+# (e.g. daily at 03:00 UTC) so that deep security scans run without slowing
+# down the PR feedback loop.
+#
+# For this interview exercise it is intentionally DISABLED by default: only
+# the `workflow_dispatch` trigger is wired up, so the workflow can be launched
+# manually from the Actions tab when desired. Leaving the cron trigger
+# commented out avoids burning CI minutes for a proof-of-concept repo.
+#
+# To enable scheduled runs in a real deployment, uncomment the `schedule`
+# block below and optionally the `push` trigger.
+
+name: Nightly Security
+
+on:
+  workflow_dispatch: {}
+  # schedule:
+  #   - cron: '0 3 * * *'  # 03:00 UTC daily
+  # push:
+  #   branches: [main]
+
+jobs:
+  owasp-dependency-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-m2
+
+      - name: Cache NVD database
+        uses: actions/cache@v5
+        with:
+          path: ~/.local/share/dependency-check/data
+          key: ${{ runner.os }}-nvd-${{ github.run_id }}
+          restore-keys: ${{ runner.os }}-nvd-
+
+      - name: OWASP Dependency Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: mvn org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7 -DnvdApiKey=$NVD_API_KEY
+
+      - name: Upload dependency check report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dependency-check-report
+          path: target/dependency-check-report.html
