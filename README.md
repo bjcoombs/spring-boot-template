@@ -16,7 +16,7 @@ Java 25 + Spring Boot 4 web app template. Opinionated, batteries-included starti
 | Validation | Jakarta Bean Validation |
 | Tests | JUnit 5 + AssertJ + MockMvc + Spring Security Test |
 | Architecture tests | ArchUnit ([ADR 004](docs/adr/004-archunit-enforcement.md)) |
-| Coverage gate | Jacoco (80% line / 65% branch overall, 85% line for controllers + services) |
+| Coverage gate | Jacoco (80% line / 60% branch overall, 85% line for controllers + services) |
 | Style | Spotless (google-java-format) + Checkstyle (file/method size, magic numbers, final by default) |
 | CI | GitHub Actions: build, Trivy filesystem scan, Gitleaks ([ADR 003](docs/adr/003-ci-split-trivy-nightly-owasp.md)) |
 | On-demand | Nightly OWASP dependency-check workflow (`workflow_dispatch`) |
@@ -49,7 +49,7 @@ The `Widget` aggregate is the worked CRUD example - replace it with your own dom
 1. Rename `groupId` / `artifactId` in `pom.xml`
 2. Rename the package `com.bjcoombs.template` to your own
 3. Replace the `Widget` example with your real aggregate (entity + repository + service + controller + tests + Flyway migration)
-4. Update `SeedDataLoader` (or delete it - production data should not come from a hardcoded loader)
+4. Replace `SeedDataLoader` with your own data initialization, or remove it entirely
 5. Set `JWT_SECRET` in any non-dev environment
 6. Disable the H2 console in `application.yml` for any deployed environment
 
@@ -57,4 +57,4 @@ The `Widget` aggregate is the worked CRUD example - replace it with your own dom
 
 Architectural decisions are recorded in [`docs/adr/`](docs/adr/). Skim them before deviating.
 
-Conventions for human and AI contributors are in [`CLAUDE.md`](CLAUDE.md). The `ArchitectureTest` class enforces the structural rules - drift breaks the build, not just code review.
+Conventions for human and AI contributors are in [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` symlinks to it). The `ArchitectureTest` class enforces the structural rules - drift breaks the build, not just code review.
